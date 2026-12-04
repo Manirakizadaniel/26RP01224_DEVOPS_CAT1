@@ -35,6 +35,12 @@ instance directory. Set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL to use Pos
 postgresql+psycopg://market_user:password@localhost:5432/market_stock
 ```
 
+The local Python entry point creates the schema for a development database. The
+Compose service runs the explicit `flask --app app init-db` command after PostgreSQL
+passes its health check. Kubernetes runs the same schema creation once as a Job
+before the web Deployment, avoiding concurrent schema creation by multiple Gunicorn
+workers or replicas.
+
 The Flask development server is for a local demonstration only. Use a production WSGI
 server, authentication, TLS, backups, and managed secrets before real business use.
 
@@ -43,6 +49,20 @@ server, authentication, TLS, backups, and managed secrets before real business u
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 ```
+
+## Build the report PDF
+
+After adding the required student information, assessor-accessible repository URL,
+and evidence images to `report/REPORT.md`, install the report-only dependency and
+build the PDF:
+
+```bash
+.venv/bin/python -m pip install -r report/requirements.txt
+REGISTRATION_NUMBER=YOUR_REGISTRATION_NUMBER .venv/bin/python report/build_pdf.py
+```
+
+The script writes `report/YOUR_REGISTRATION_NUMBER_CAT1.pdf`. It refuses to generate
+the PDF if the dashboard evidence image is missing.
 
 ## Docker Compose
 
@@ -69,13 +89,17 @@ a NodePort Service. Before applying the manifests, build the image into the Mini
 image store and create the namespace-scoped password Secret:
 
 ```bash
-minikube image build -t market-stock:1.0.0 .
+minikube image build -t market-stock-cat1-26rp01224:1.0.0 .
 kubectl apply -f k8s/namespace.yaml
 POSTGRES_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
 kubectl -n market-stock create secret generic market-stock-db \
   --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD"
 unset POSTGRES_PASSWORD
-kubectl apply -f k8s/configmap.yaml -f k8s/database.yaml -f k8s/app.yaml
+kubectl apply -f k8s/configmap.yaml -f k8s/database.yaml
+kubectl -n market-stock wait --for=condition=ready pod -l app=market-stock-db --timeout=180s
+kubectl apply -f k8s/init-db.yaml
+kubectl -n market-stock wait --for=condition=complete job/market-stock-db-init --timeout=180s
+kubectl apply -f k8s/app.yaml
 kubectl -n market-stock get pods,services
 kubectl -n market-stock scale deployment/market-stock-app --replicas=3
 kubectl -n market-stock rollout status deployment/market-stock-app
@@ -111,6 +135,7 @@ overselling request is rejected without changing stock.
 ├── Dockerfile
 ├── docker-compose.yml
 ├── k8s/
+├── report/
 ├── requirements.txt
 ├── scripts/
 ├── static/

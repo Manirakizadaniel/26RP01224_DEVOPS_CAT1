@@ -31,7 +31,7 @@ spec:
                   key: POSTGRES_PASSWORD
       containers:
         - name: app
-          image: market-stock:1.0.0
+          image: market-stock-cat1-26rp01224:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

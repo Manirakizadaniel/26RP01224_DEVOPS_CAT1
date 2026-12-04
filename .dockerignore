@@ -6,3 +6,6 @@ instance
 .env
 tests
 README.md
+k8s
+scripts
+report

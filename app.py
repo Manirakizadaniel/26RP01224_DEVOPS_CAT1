@@ -84,9 +84,11 @@ def create_app(test_config=None):
         )
 
     db.init_app(app)
-    with app.app_context():
-        if app.config.get("AUTO_CREATE_DB", True):
-            db.create_all()
+
+    @app.cli.command("init-db")
+    def initialize_database():
+        db.create_all()
+        app.logger.info("Database schema is ready")
 
     @app.get("/")
     def index():
@@ -220,4 +222,6 @@ app = create_app()
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))
     Path("instance").mkdir(exist_ok=True)
+    with app.app_context():
+        db.create_all()
     app.run(host="0.0.0.0", port=port)

@@ -40,6 +40,10 @@ class InventoryApiTests(unittest.TestCase):
         self.assertIn(b"Stock desk", self.client.get("/").data)
         self.assertEqual(self.client.get("/api/products").get_json(), [])
 
+    def test_database_initialization_command(self):
+        result = self.app.test_cli_runner().invoke(args=["init-db"])
+        self.assertEqual(result.exit_code, 0, result.output)
+
     def test_create_update_and_low_stock(self):
         product = self.add_product()
         updated = self.client.put(
