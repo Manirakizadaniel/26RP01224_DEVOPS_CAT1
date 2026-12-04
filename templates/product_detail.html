@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · Market Stock{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('storefront') }}">← Back to shop</a></p>
+<section class="panel detail-card">
+  <span class="category-pill">{{ product.category.name if product.category else "General" }}</span>
+  <h1>{{ product.name }}</h1>
+  <p class="price large">{{ product.price|currency }}</p>
+  <p>{{ product.quantity }} available</p>
+  {% if current_user and current_user.role == "customer" %}
+    <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label>Quantity<input name="quantity" type="number" min="1" max="{{ product.quantity }}" value="1" required></label>
+      <button type="submit" {% if product.quantity == 0 %}disabled{% endif %}>Add to cart</button>
+    </form>
+  {% elif not current_user %}
+    <a class="button" href="{{ url_for('login') }}">Sign in to order</a>
+  {% endif %}
+</section>
+{% endblock %}

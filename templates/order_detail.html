@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} · Market Stock{% endblock %}
+{% block content %}
+<p class="eyebrow">ORDER TRACKING</p>
+<div class="section-title"><h1>Order #{{ order.id }}</h1><span class="status-pill {{ order.status }}">{{ order.status }}</span></div>
+<p class="muted">Submitted {{ order.created_at.strftime("%Y-%m-%d %H:%M") }} · Customer: {{ order.customer.name }}</p>
+<section class="panel">
+  <div class="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead><tbody>
+    {% for item in order.items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price|currency }}</td><td>{{ (item.unit_price * item.quantity)|currency }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="cart-total"><span>Order total (no payment collected)</span><strong>{{ order.total|currency }}</strong></div>
+  {% if order.status in ["pending", "confirmed"] and (current_user.role == "admin" or order.customer_id == current_user.id) %}
+    <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}" onsubmit="return confirm('Cancel this order?')">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="danger" type="submit">Cancel order</button>
+    </form>
+  {% endif %}
+  {% if current_user.role == "admin" %}
+    <div class="admin-actions">
+      {% for action, label in [("confirm", "Confirm / reserve stock"), ("reject", "Reject"), ("complete", "Complete and record sale")] %}
+        <form method="post" action="{{ url_for('admin_transition_order', order_id=order.id) }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ action }}">
+          <button class="{% if action == 'reject' %}danger{% else %}secondary{% endif %}" type="submit">{{ label }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

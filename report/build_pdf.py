@@ -23,7 +23,6 @@ from reportlab.platypus import (
 
 REPORT_DIR = Path(__file__).resolve().parent
 SOURCE = REPORT_DIR / "REPORT.md"
-EVIDENCE_IMAGE = REPORT_DIR / "evidence" / "figure-1-dashboard.png"
 registration = os.getenv("REGISTRATION_NUMBER", "DRAFT").strip()
 if not re.fullmatch(r"[A-Za-z0-9-]+", registration):
     raise SystemExit("REGISTRATION_NUMBER may contain only letters, digits, and hyphens.")
@@ -154,9 +153,6 @@ def inline_markup(text):
 
 
 def parse_report(markdown):
-    if not EVIDENCE_IMAGE.is_file():
-        raise SystemExit(f"Required report screenshot is missing: {EVIDENCE_IMAGE}")
-
     story = []
     lines = markdown.splitlines()
     index = 0
@@ -181,8 +177,11 @@ def parse_report(markdown):
 
         image_match = re.fullmatch(r"!\[(.*?)\]\((.*?)\)", stripped)
         if image_match:
-            image = Image(str(EVIDENCE_IMAGE))
-            image._restrictSize(available_width, 125 * mm)
+            image_path = (REPORT_DIR / image_match[2]).resolve()
+            if not image_path.is_relative_to(REPORT_DIR) or not image_path.is_file():
+                raise SystemExit(f"Required report screenshot is missing: {image_match[2]}")
+            image = Image(str(image_path))
+            image._restrictSize(available_width, 210 * mm)
             story.append(KeepTogether([image, Paragraph(inline_markup(image_match[1]), styles["caption"])]))
             index += 1
             continue
@@ -284,7 +283,7 @@ def main():
         topMargin=16 * mm,
         bottomMargin=17 * mm,
         title="DevOps Practical Project Report",
-        author="Student",
+        author="MANIRAKIZA Daniel",
     )
     document.build(parse_report(SOURCE.read_text()), onFirstPage=add_page_number, onLaterPages=add_page_number)
     print(f"Created {OUTPUT}")

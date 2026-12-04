@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ error.code }} · Market Stock{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
+  <h1>{{ error.code }}</h1>
+  <p>{{ error.description }}</p>
+  <a class="button" href="{{ url_for('storefront') }}">Return to shop</a>
+</section>
+{% endblock %}

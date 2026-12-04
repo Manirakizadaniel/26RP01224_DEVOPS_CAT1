@@ -30,7 +30,7 @@ spec:
                   key: POSTGRES_PASSWORD
       containers:
         - name: initialize-schema
-          image: market-stock-cat1-26rp01224:1.0.0
+          image: market-stock-cat1-26rp01224:2.0.0
           imagePullPolicy: IfNotPresent
           command: ["flask", "--app", "app", "init-db"]
           envFrom:

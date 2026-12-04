@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My account · Market Stock{% endblock %}
+{% block content %}
+<p class="eyebrow">CUSTOMER DASHBOARD</p>
+<h1>Hello, {{ current_user.name }}</h1>
+<div class="summary">
+  <article><span>Your orders</span><strong>{{ orders|length }}</strong></article>
+  <article><span>Notifications</span><strong>{{ unread_notifications }}</strong></article>
+  <article><span>Cart items</span><strong>{{ cart_count }}</strong></article>
+</div>
+<section class="panel">
+  <div class="section-title"><h2>Recent orders</h2><a href="{{ url_for('customer_orders') }}">View history</a></div>
+  {% if orders %}
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>
+      {% for order in orders[:5] %}<tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">#{{ order.id }}</a></td><td>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</td><td><span class="status-pill {{ order.status }}">{{ order.status }}</span></td><td>{{ order.total|currency }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty-state">No orders yet. <a href="{{ url_for('storefront') }}">Browse products.</a></p>{% endif %}
+</section>
+<section class="panel">
+  <div class="section-title"><h2>Recent notifications</h2><a href="{{ url_for('notifications') }}">View all</a></div>
+  {% for notice in notifications %}<p class="{% if not notice.is_read %}notice-unread{% endif %}">{{ notice.message }}</p>{% else %}<p class="muted">No notifications yet.</p>{% endfor %}
+</section>
+{% endblock %}

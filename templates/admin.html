@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · Market Stock{% endblock %}
+{% block content %}
+<p class="eyebrow">ADMINISTRATION</p><h1>Market overview</h1>
+<div class="summary">
+  <article><span>Sales recorded</span><strong>{{ report.sale_count }}</strong></article>
+  <article><span>Units sold</span><strong>{{ report.units_sold }}</strong></article>
+  <article><span>Sales revenue</span><strong>{{ report.revenue|currency }}</strong></article>
+</div>
+<div class="admin-nav">
+  <a href="#orders">Orders ({{ orders|length }})</a><a href="#products">Products ({{ products|length }})</a>
+  <a href="#categories">Categories</a><a href="#customers">Customers ({{ customers|length }})</a>
+  <a href="#low-stock">Low stock ({{ low_stock|length }})</a><a href="#notifications">Notifications</a>
+</div>
+
+<section class="panel" id="orders">
+  <div class="section-title"><div><p class="eyebrow">FULFILMENT</p><h2>Recent orders</h2></div><p class="muted">Pending orders do not reserve stock until confirmed.</p></div>
+  {% if orders %}
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th><th>Actions</th></tr></thead><tbody>
+      {% for order in orders %}
+        <tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">#{{ order.id }}</a><small>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</small></td>
+          <td>{{ order.customer.name }}<small>{{ order.customer.email }}</small></td><td>{{ order.items|length }}</td>
+          <td><span class="status-pill {{ order.status }}">{{ order.status }}</span></td><td>{{ order.total|currency }}</td>
+          <td><div class="table-actions">
+            {% if order.status == "pending" %}
+              {% for action, label in [("confirm", "Confirm"), ("reject", "Reject")] %}
+                <form method="post" action="{{ url_for('admin_transition_order', order_id=order.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ action }}"><button class="{% if action == 'reject' %}danger{% else %}small{% endif %}" type="submit">{{ label }}</button></form>
+              {% endfor %}
+            {% elif order.status == "confirmed" %}
+              <form method="post" action="{{ url_for('admin_transition_order', order_id=order.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="complete"><button class="small" type="submit">Complete sale</button></form>
+              <form method="post" action="{{ url_for('admin_transition_order', order_id=order.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="cancel"><button class="danger" type="submit">Cancel / restore</button></form>
+            {% endif %}
+          </div></td>
+        </tr>
+      {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty-state">No customer orders yet.</p>{% endif %}
+</section>
+
+<section class="panel" id="products">
+  <p class="eyebrow">CATALOGUE</p><h2>Products and inventory</h2>
+  <form class="admin-product-form" method="post" action="{{ url_for('admin_create_product') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Name<input name="name" maxlength="120" required></label>
+    <label>Price<input name="price" type="number" min="0" step="0.01" required></label>
+    <label>Opening stock<input name="quantity" type="number" min="0" value="0" required></label>
+    <label>Minimum stock<input name="min_stock" type="number" min="0" value="5" required></label>
+    <label>Category<select name="category_id"><option value="">General</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></label>
+    <button type="submit">Add product</button>
+  </form>
+  {% if products %}
+    <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Threshold</th><th>Category</th><th>Manage</th></tr></thead><tbody>
+    {% for product in products %}
+      <tr class="{% if not product.active %}inactive-row{% endif %}">
+        <td>{{ product.name }}{% if not product.active %}<small>Inactive</small>{% endif %}</td><td>{{ product.price|currency }}</td>
+        <td><span class="stock {% if product.quantity <= product.min_stock %}low{% endif %}">{{ product.quantity }}</span></td><td>{{ product.min_stock }}</td><td>{{ product.category.name if product.category else "General" }}</td>
+        <td><details><summary>Edit / stock</summary>
+          <form method="post" action="{{ url_for('admin_edit_product', product_id=product.id) }}" class="compact-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <label>Name<input name="name" value="{{ product.name }}" maxlength="120" required></label>
+            <label>Price<input name="price" type="number" min="0" step="0.01" value="{{ product.price }}" required></label>
+            <label>Quantity<input name="quantity" type="number" min="0" value="{{ product.quantity }}" required></label>
+            <label>Minimum<input name="min_stock" type="number" min="0" value="{{ product.min_stock }}" required></label>
+            <label>Category<select name="category_id"><option value="">General</option>{% for category in categories %}<option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+            <button type="submit">Save changes</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_adjust_stock', product_id=product.id) }}" class="compact-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Stock adjustment (+/-)<input name="delta" type="number" step="1" required></label><button class="secondary" type="submit">Adjust stock</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_deactivate_product', product_id=product.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="danger" type="submit">{{ "Activate" if not product.active else "Deactivate" }}</button></form>
+        </details></td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty-state">No products in the catalogue.</p>{% endif %}
+</section>
+
+<section class="panel" id="categories">
+  <p class="eyebrow">CATALOGUE ORGANIZATION</p><h2>Categories</h2>
+  <form class="inline-form" method="post" action="{{ url_for('admin_create_category') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>New category<input name="name" maxlength="80" required></label><button type="submit">Add category</button></form>
+  {% for category in categories %}
+    <div class="category-admin-row">
+      <form class="inline-form" method="post" action="{{ url_for('admin_edit_category', category_id=category.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="category-{{ category.id }}">Category name</label><input id="category-{{ category.id }}" name="name" value="{{ category.name }}" required><button class="secondary" type="submit">Rename</button></form>
+      <form method="post" action="{{ url_for('admin_delete_category', category_id=category.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="danger" type="submit">Delete</button></form>
+    </div>
+  {% else %}<p class="muted">No categories configured.</p>{% endfor %}
+</section>
+
+<section class="panel" id="customers">
+  <p class="eyebrow">CUSTOMER MANAGEMENT</p><h2>Customer accounts</h2>
+  {% if customers %}
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Orders</th><th>Account</th></tr></thead><tbody>
+    {% for customer in customers %}
+      <tr><td>{{ customer.name }}</td><td>{{ customer.email }}</td><td>{{ customer.created_at.strftime("%Y-%m-%d") }}</td>
+      <td>{{ customer.orders|length }}</td><td>{{ "Active" if customer.is_active else "Disabled" }}
+        <form method="post" action="{{ url_for('admin_toggle_customer', user_id=customer.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">{{ "Disable" if customer.is_active else "Enable" }}</button></form>
+      </td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty-state">No customer accounts yet.</p>{% endif %}
+</section>
+
+<section class="panel" id="low-stock">
+  <p class="eyebrow">REORDER WATCH</p><h2>Low-stock products</h2>
+  {% if low_stock %}<ul class="low-stock-list">{% for product in low_stock %}<li>{{ product.name }} — {{ product.quantity }} in stock (minimum {{ product.min_stock }})</li>{% endfor %}</ul>{% else %}<p class="success-text">No active products are below their minimum.</p>{% endif %}
+</section>
+
+<section class="panel" id="notifications">
+  <div class="section-title"><div><p class="eyebrow">ADMIN UPDATES</p><h2>Notifications</h2></div><a href="{{ url_for('notifications') }}">View all</a></div>
+  {% for notice in notifications %}<p class="{% if not notice.is_read %}notice-unread{% endif %}">{{ notice.message }}</p>{% else %}<p class="muted">No notifications.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <p class="eyebrow">POINT OF SALE</p><h2>Record an in-person sale</h2>
+  <form class="inline-form" method="post" action="{{ url_for('admin_direct_sale') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Product<select name="product_id" required>{% for product in products if product.active and product.quantity > 0 %}<option value="{{ product.id }}">{{ product.name }} ({{ product.quantity }} available)</option>{% endfor %}</select></label>
+    <label>Quantity<input type="number" name="quantity" min="1" value="1" required></label><button type="submit">Record sale</button>
+  </form>
+</section>
+{% endblock %}

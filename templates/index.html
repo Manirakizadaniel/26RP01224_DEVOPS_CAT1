@@ -1,64 +1,65 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Market Stock Desk</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body>
-  <main class="shell">
-    <header>
-      <div>
-        <p class="eyebrow">NEIGHBORHOOD MARKET</p>
-        <h1>Stock desk</h1>
-      </div>
-      <span id="health" class="status">Checking service…</span>
-    </header>
+{% extends "base.html" %}
+{% block title %}Shop · Market Stock{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">NEIGHBORHOOD MARKET</p>
+    <h1>Everyday essentials,<br>in stock.</h1>
+    <p>Browse the catalogue, add items to your cart, and submit a demo order.</p>
+  </div>
+  {% if current_user and current_user.role == "admin" %}
+    <a class="button" href="{{ url_for('admin_dashboard') }}">Open admin dashboard</a>
+  {% elif current_user and current_user.role == "customer" %}
+    <a class="button" href="{{ url_for('cart') }}">View cart ({{ cart_count }})</a>
+  {% else %}
+    <a class="button" href="{{ url_for('register') }}">Create a customer account</a>
+  {% endif %}
+</section>
 
-    <section class="summary" aria-label="Sales totals">
-      <article><span>Sales recorded</span><strong id="sale-count">—</strong></article>
-      <article><span>Units sold</span><strong id="units-sold">—</strong></article>
-      <article><span>Sales revenue</span><strong id="revenue">—</strong></article>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">
-        <div><p class="eyebrow">INVENTORY</p><h2>Products</h2></div>
-        <button id="refresh" class="secondary">Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Product</th><th>Price</th><th>In stock</th><th>Minimum</th><th>Action</th></tr></thead>
-          <tbody id="products"><tr><td colspan="5">Loading inventory…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <div class="columns">
-      <section class="panel">
-        <p class="eyebrow">CATALOGUE</p><h2>Add a product</h2>
-        <form id="product-form">
-          <label>Name<input name="name" maxlength="120" required></label>
-          <div class="form-row">
-            <label>Unit price<input name="price" type="number" min="0" step="0.01" required></label>
-            <label>Opening quantity<input name="quantity" type="number" min="0" step="1" value="0" required></label>
+<section class="panel">
+  <div class="section-title">
+    <div><p class="eyebrow">CATALOGUE</p><h2>Shop products</h2></div>
+    <form class="filter-form" method="get" action="{{ url_for('storefront') }}">
+      <label class="sr-only" for="search">Search products</label>
+      <input id="search" name="q" value="{{ search }}" placeholder="Search products">
+      <label class="sr-only" for="category">Filter category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Filter</button>
+    </form>
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card">
+          <div class="product-card-top">
+            <span class="category-pill">{{ product.category.name if product.category else "General" }}</span>
+            {% if product.quantity <= product.min_stock %}<span class="stock low">Low stock</span>{% endif %}
           </div>
-          <label>Low-stock threshold<input name="min_stock" type="number" min="0" step="1" value="5" required></label>
-          <button type="submit">Add product</button>
-        </form>
-      </section>
-      <section class="panel">
-        <p class="eyebrow">CHECKOUT</p><h2>Record a sale</h2>
-        <form id="sale-form">
-          <label>Product<select name="product_id" id="sale-product" required></select></label>
-          <label>Quantity<input name="quantity" type="number" min="1" step="1" value="1" required></label>
-          <button type="submit">Record sale</button>
-        </form>
-      </section>
+          <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+          <p class="price">{{ product.price|currency }}</p>
+          <p class="muted">{{ product.quantity }} available</p>
+          {% if current_user and current_user.role == "customer" %}
+            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-form">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label class="sr-only" for="quantity-{{ product.id }}">Quantity</label>
+              <input id="quantity-{{ product.id }}" name="quantity" type="number" min="1" max="{{ product.quantity }}" value="1" required {% if product.quantity == 0 %}disabled{% endif %}>
+              <button type="submit" {% if product.quantity == 0 %}disabled{% endif %}>Add to cart</button>
+            </form>
+          {% elif not current_user %}
+            <a class="button secondary full" href="{{ url_for('login') }}">Sign in to order</a>
+          {% else %}
+            <p class="muted">Admin view</p>
+          {% endif %}
+        </article>
+      {% endfor %}
     </div>
-    <p id="message" role="status" aria-live="polite"></p>
-  </main>
-  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
-</body>
-</html>
+  {% else %}
+    <p class="empty-state">No products match your search.</p>
+  {% endif %}
+</section>
+{% endblock %}

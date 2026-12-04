@@ -17,13 +17,14 @@ services:
 
   app:
     build: .
-    image: market-stock-cat1-26rp01224:1.0.0
+    image: market-stock-cat1-26rp01224:2.0.0
     command:
       - sh
       - -c
       - flask --app app init-db && exec gunicorn --bind 0.0.0.0:8080 --workers 2 --threads 4 app:app
     environment:
       DATABASE_URL: postgresql+psycopg://market_user:${POSTGRES_PASSWORD}@db:5432/market_stock
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY before starting Compose}
       PORT: "8080"
     ports:
       - "${APP_HOST_PORT:-8080}:8080"

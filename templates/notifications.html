@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Market Stock{% endblock %}
+{% block content %}
+<p class="eyebrow">UPDATES</p><h1>Notifications</h1>
+<section class="panel">
+  {% for notice in notifications %}
+    <article class="notification-row {% if not notice.is_read %}notice-unread{% endif %}">
+      <p>{{ notice.message }}</p><small>{{ notice.created_at.strftime("%Y-%m-%d %H:%M") }}</small>
+      {% if notice.order_id %}<a href="{{ url_for('order_detail', order_id=notice.order_id) }}">View order</a>{% endif %}
+      {% if not notice.is_read %}
+        <form method="post" action="{{ url_for('mark_notification_read', notification_id=notice.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Mark read</button></form>
+      {% endif %}
+    </article>
+  {% else %}<p class="empty-state">No notifications.</p>{% endfor %}
+</section>
+{% endblock %}

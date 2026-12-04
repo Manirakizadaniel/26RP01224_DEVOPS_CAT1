@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Order history · Market Stock{% endblock %}
+{% block content %}
+<p class="eyebrow">ACCOUNT</p><h1>Your order history</h1>
+<section class="panel">
+  {% if orders %}
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Placed</th><th>Items</th><th>Status</th><th>Total</th></tr></thead><tbody>
+      {% for order in orders %}<tr><td><a href="{{ url_for('order_detail', order_id=order.id) }}">#{{ order.id }}</a></td><td>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</td><td>{{ order.items|length }}</td><td><span class="status-pill {{ order.status }}">{{ order.status }}</span></td><td>{{ order.total|currency }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty-state">No orders have been submitted.</p>{% endif %}
+</section>
+{% endblock %}

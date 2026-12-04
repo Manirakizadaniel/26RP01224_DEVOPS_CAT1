@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create account · Market Stock{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <p class="eyebrow">CUSTOMER ACCOUNT</p><h1>Create account</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
+    <label>Email<input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" minlength="10" autocomplete="new-password" required><small>Use at least 10 characters.</small></label>
+    <button type="submit">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
+{% endblock %}
