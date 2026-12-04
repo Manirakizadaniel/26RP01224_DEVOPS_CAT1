@@ -4,13 +4,13 @@
 
 | Item | Information |
 |---|---|
-| Student name | **[Enter your full name]** |
-| Registration number | **[Enter your registration number]** |
+| Student name | **MANIRAKIZA Daniel** |
+| Registration number | **26RP01225** |
 | Examination title | DevOps Practical Project – CAT 1 |
 | Submission date | 4 December 2026 |
-| Git repository URL | **[Add an assessor-accessible GitHub URL; no remote is configured yet]** |
+| Git repository URL | **[Add a direct repository URL; the supplied link is a GitHub profile]** |
 
-> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. The report still needs the student's name, registration number, and an assessor-accessible GitHub URL before submission.
+> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. A direct, assessor-accessible repository URL is still needed before submission.
 
 ## Executive summary
 
@@ -18,7 +18,7 @@ I designed and implemented a demonstration sales and inventory service for a sma
 
 I verified seven automated functional tests and exercised the live HTTP API against a private SQLite database, a PostgreSQL-backed Compose stack, and the Kubernetes deployment. The live checks confirmed a healthy service, successful product creation and sale, stock reduction, sales reporting, and rejection of an overselling request. I built a 242 MB image, verified its non-root account, and observed healthy app/database containers with no restart after fixing a schema-initialization race. In Kubernetes, all three web replicas became Ready, and sales and stock data remained available after the PostgreSQL pod was recreated with its persistent volume. I also verified the Linux hostname/account, interface addressing, loopback connectivity, listening port, executable verification script, and a systemd-managed Gunicorn service lifecycle. I created a local Git repository with a feature branch and a non-fast-forward merge.
 
-Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. The Git repository still has no remote, and student identity details have not been supplied.
+Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. Student identity details are included; the Git repository still has no remote, and its direct URL is pending.
 
 ## Scenario description
 
@@ -232,6 +232,7 @@ I created a local Git repository and demonstrated a main branch, a feature branc
 
 ```text
 $ git --no-pager log --oneline --graph --all
+* 52065e1 Complete Kubernetes validation and report evidence
 *   3b92d75 Merge deployment platform configuration
 |\
 | * 9ecc3aa Add container and Kubernetes deployment configuration
@@ -242,15 +243,15 @@ $ git status --short --branch
 ## main
 ```
 
-The local repository is at `/home/daniel/26RP01224`. It currently has no remote, so it is not yet accessible to an assessor.
+The local repository is at `/home/daniel/26RP01224`. It currently has no remote, so it is not yet accessible to an assessor. The supplied GitHub link is an account profile, not a direct repository URL.
 
 ### Results obtained
 
-The repository contains three commits and demonstrates feature-branch development and merge history. The `main` worktree was clean after the merge.
+The repository contains four commits on `main` and demonstrates feature-branch development and merge history. The worktree is clean after the final validation commit; no remote is configured.
 
 ### Verification performed
 
-I checked `git log --oneline --graph --all`, `git status --short --branch`, and the tracked file list. I did not configure a remote or push because no GitHub repository URL was provided.
+I checked `git log --oneline --graph --all`, `git status --short --branch`, and the tracked file list. I did not configure a remote or push because the supplied GitHub profile URL does not identify a repository.
 
 ## Containerization implementation
 
@@ -468,4 +469,4 @@ I completed the Kubernetes rollout and verified Pod readiness, service access, t
 
 I implemented and locally verified the core sales and inventory application, created a Git history with a branch and merge, built and tested the Docker image, and verified PostgreSQL-backed Compose and Kubernetes deployments. Seven automated tests and live SQLite/PostgreSQL API checks passed. Linux identity, networking, port, systemd lifecycle, non-root container identity, and response availability were verified. Kubernetes API behavior, three Ready web replicas, and data persistence across a PostgreSQL Pod restart were also verified.
 
-The Kubernetes runtime work is complete. Student name, registration number, and an assessor-accessible GitHub repository URL are still required to replace the report placeholders before submission.
+The Kubernetes runtime work is complete. A direct, assessor-accessible GitHub repository URL is still required to replace the remaining report placeholder before submission.
