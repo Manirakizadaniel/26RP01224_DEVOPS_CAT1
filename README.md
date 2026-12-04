@@ -92,6 +92,8 @@ Genuine application screenshots are organized under
 
 - `application/customer/` — storefront, account dashboard, cart, and order tracking.
 - `application/admin/` — administrator dashboard and stock-reservation result.
+- `git/` — the user-provided GitHub repository page, showing its state before
+  the local project changes were pushed.
 - `legacy/` — the earlier inventory-only dashboard, retained and labeled as legacy.
 - `ubuntu/` — capture limitation and a place for an authentic Ubuntu terminal
   screenshot when desktop capture is available.

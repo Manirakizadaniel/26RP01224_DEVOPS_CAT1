@@ -22,6 +22,7 @@ from reportlab.platypus import (
 )
 
 REPORT_DIR = Path(__file__).resolve().parent
+WORKSPACE_DIR = REPORT_DIR.parent
 SOURCE = REPORT_DIR / "REPORT.md"
 registration = os.getenv("REGISTRATION_NUMBER", "DRAFT").strip()
 if not re.fullmatch(r"[A-Za-z0-9-]+", registration):
@@ -178,7 +179,7 @@ def parse_report(markdown):
         image_match = re.fullmatch(r"!\[(.*?)\]\((.*?)\)", stripped)
         if image_match:
             image_path = (REPORT_DIR / image_match[2]).resolve()
-            if not image_path.is_relative_to(REPORT_DIR) or not image_path.is_file():
+            if not image_path.is_relative_to(WORKSPACE_DIR) or not image_path.is_file():
                 raise SystemExit(f"Required report screenshot is missing: {image_match[2]}")
             image = Image(str(image_path))
             image._restrictSize(available_width, 210 * mm)

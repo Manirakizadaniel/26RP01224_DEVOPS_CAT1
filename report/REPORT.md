@@ -10,7 +10,7 @@
 | Submission date | 4 December 2026 |
 | Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven genuine screenshots document the latest browser workflow, and the previous dashboard image is kept separately as legacy evidence. Historical Ubuntu/setup screenshots were not retained. The shared X11 display refused desktop capture, so no Ubuntu screenshot has been fabricated.
+> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven genuine screenshots document the latest browser workflow; the earlier dashboard and user-provided GitHub screenshot are separately labeled. Historical Ubuntu/setup screenshots were not retained. The shared X11 display refused desktop capture, so no Ubuntu screenshot has been fabricated.
 
 ## Executive summary
 
@@ -257,6 +257,8 @@ $ git status --short --branch
 ## main
 ```
 
+The user-provided GitHub browser capture is included as Figure 8 in the testing evidence section. It shows the remote before the local commerce changes were pushed.
+
 The local repository is at `/home/daniel/26RP01224`, and its `origin` points to the assessor-accessible GitHub repository listed above.
 
 ### Results obtained
@@ -403,6 +405,8 @@ The browser workflow used two Organic Tea units at `$4.25` each. Its captured or
 ![Figure 6. Administrator confirmation and stock reservation for the order.](evidence/figure-6-admin-confirmed-order.png)
 
 ![Figure 7. Customer dashboard showing the updated confirmed order status and notification.](evidence/figure-7-customer-confirmed-order.png)
+
+![Figure 8. User-provided screenshot of the GitHub repository at its README-only initial commit before the local project push.](../documentation/screenshots/git/01-github-remote-before-push.png)
 
 ### Results obtained
 
