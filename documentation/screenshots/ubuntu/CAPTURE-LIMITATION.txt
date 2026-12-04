@@ -1,11 +1,11 @@
-Ubuntu desktop screenshot limitation
+Ubuntu terminal screenshot capture notes
 
-The current execution environment has DISPLAY=:0, but its shared X11 display
-does not permit screen-image reads. A direct desktop capture attempt failed
-with: "X get_image failed: error 8 (73, 0, 1080)".
+The shared WSLg desktop does not permit full-screen image reads. Direct capture
+failed with "X get_image failed: error 8", and the compositor does not support
+the Wayland screencopy protocol.
 
-No Ubuntu terminal screenshot is included because there is no supported
-desktop-capture tool in this session. Do not treat generated terminal text,
-browser images, or the report's command transcripts as a screenshot of Ubuntu.
-Capture the actual Ubuntu terminal locally and place it in this folder when
-desktop capture is available.
+The PNG files in this folder are genuine screenshots of real xterm windows
+opened on the Ubuntu X11 display. Each listed command ran in a local Ubuntu
+shell and the screenshot captures that terminal window's rendered command and
+output. Only the terminal windows (not the whole desktop or browser chrome)
+are shown. No terminal output was drawn or composited into the screenshots.

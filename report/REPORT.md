@@ -10,7 +10,7 @@
 | Submission date | 4 December 2026 |
 | Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven genuine screenshots document the latest browser workflow; the earlier dashboard and user-provided GitHub screenshot are separately labeled. Historical Ubuntu/setup screenshots were not retained. The shared X11 display refused desktop capture, so no Ubuntu screenshot has been fabricated.
+> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven browser screenshots, one user-provided GitHub screenshot, and eight genuine Ubuntu xterm screenshots are included. Historical installation/setup screenshots were not retained.
 
 ## Executive summary
 
@@ -386,9 +386,7 @@ Ran 27 tests
 OK
 ```
 
-The genuine browser captures are also organized in `documentation/screenshots/`, grouped into customer, admin, and legacy evidence folders. They show the live app, not the Ubuntu desktop or historical command sessions.
-
-Ubuntu desktop capture was attempted directly. The shared X11 display rejected pixel access (`X get_image failed: error 8`); there is no desktop-capture utility available in this session. `documentation/screenshots/ubuntu/CAPTURE-LIMITATION.txt` records the limitation and leaves the Ubuntu screenshot outstanding for capture on a desktop that permits it. The transcripts in this report are not presented as screenshots.
+The genuine browser captures are organized under `documentation/screenshots/application/`; the GitHub page supplied by the user is in `documentation/screenshots/git/`. Eight terminal-window screenshots in `documentation/screenshots/ubuntu/` show actual Ubuntu shell commands and output. The shared WSLg compositor rejected full-screen desktop capture, so these images are captures of real xterm windows without the rest of the desktop. `documentation/screenshots/ubuntu/CAPTURE-LIMITATION.txt` explains the capture method and boundary.
 
 The browser workflow used two Organic Tea units at `$4.25` each. Its captured order evidence shows the submitted order awaiting review, then the administrator confirming it and stock decreasing from eight to six; the customer dashboard subsequently displayed the confirmed status.
 
@@ -407,6 +405,24 @@ The browser workflow used two Organic Tea units at `$4.25` each. Its captured or
 ![Figure 7. Customer dashboard showing the updated confirmed order status and notification.](evidence/figure-7-customer-confirmed-order.png)
 
 ![Figure 8. User-provided screenshot of the GitHub repository at its README-only initial commit before the local project push.](../documentation/screenshots/git/01-github-remote-before-push.png)
+
+Ubuntu terminal evidence (figures 9–16; real shell commands and output captured from xterm):
+
+![Figure 9. Ubuntu identity, hostname, distribution, and CLI versions.](../documentation/screenshots/ubuntu/01-ubuntu-identity-and-tools.png)
+
+![Figure 10. Project permissions, shell syntax, screenshot folder structure, and ignored local files.](../documentation/screenshots/ubuntu/02-linux-project-permissions.png)
+
+![Figure 11. Network interface, loopback connectivity, application listener, and health check.](../documentation/screenshots/ubuntu/03-network-and-application-health.png)
+
+![Figure 12. Commerce workflow test suite and successful 27-test result.](../documentation/screenshots/ubuntu/04-commerce-unit-tests.png)
+
+![Figure 13. PostgreSQL-backed Compose services, health check, and products API.](../documentation/screenshots/ubuntu/05-docker-compose-validation.png)
+
+![Figure 14. Local Git history, branch status, and configured remote.](../documentation/screenshots/ubuntu/06-git-history-and-remote.png)
+
+![Figure 15. Kubernetes manifest syntax validation and missing cluster context.](../documentation/screenshots/ubuntu/07-kubernetes-manifest-validation.png)
+
+![Figure 16. Report PDF and captured screenshot evidence inventory.](../documentation/screenshots/ubuntu/08-report-and-evidence-check.png)
 
 ### Results obtained
 
@@ -440,7 +456,7 @@ docker compose -p market-stock-commerce-validation ps
 curl --fail http://127.0.0.1:18083/healthz
 ```
 
-The dependency check reported `No broken requirements found.` Python compilation and shell syntax checks passed. Compose health, storefront/API access, legacy SQLite migration, browser workflows, and Kubernetes YAML syntax were verified. Kubernetes readiness, scaling, and persistence were not tested.
+The dependency check reported `No broken requirements found.` Python compilation and shell syntax checks passed. Compose health, storefront/API access, legacy SQLite migration, browser workflows, and Kubernetes YAML syntax were verified. The terminal screenshots show these commands and results. Kubernetes readiness, scaling, and persistence were not tested.
 
 ## Challenges encountered and solutions applied
 
@@ -448,6 +464,7 @@ The dependency check reported `No broken requirements found.` Python compilation
 |---|---|---|
 | An unexpected inventory entry appeared in the default workspace database during earlier work. | I stopped that local app, left the unrelated entry untouched, and isolated later testing in in-memory SQLite, a temporary legacy SQLite database, and a new Compose project/volume. | The legacy migration retained its original test rows; the updated Compose stack uses its own database and port `18083`. The default database was not added to Git. |
 | Concurrent Gunicorn workers previously raced while creating the PostgreSQL schema during application import. | I moved initialization to the explicit Flask `init-db` command and wired it into Compose startup and a Kubernetes Job. | The new Compose deployment initialized PostgreSQL and both containers became healthy. |
+| The shared desktop compositor did not permit full-screen screenshot capture. | I opened the genuine Ubuntu xterm windows on the existing X11 display and captured their window pixels, without fabricating terminal content. | Eight genuine terminal-window screenshots show actual shell output; full desktop chrome is not included. |
 | Browser automation could not launch Chromium until its cached shared libraries were added to the process library path. | I used the existing local browser runtime libraries without installing packages or changing system libraries. | The browser completed the registration, cart, checkout, admin confirmation, and customer tracking flow; seven genuine screenshots were captured. |
 | The current Kubernetes client had no configured context. | I validated the current manifests and checked `kubectl` context/node status without applying resources to an unknown cluster. | Kubernetes runtime deployment of the updated application remains explicitly unverified. |
 | The WSL host address is environment-managed and may change. | I recorded the observed address instead of forcing a static IP. | `ip -brief address`, loopback ping, `ss`, and local health requests succeeded. |
@@ -462,4 +479,4 @@ The next deployment step is to restore a valid Kubernetes context, create a name
 
 I implemented the expanded demo storefront and admin workflows, created a Git history with a branch and merge, built the version `2.0.0` image, and verified the PostgreSQL-backed Compose deployment. All 27 automated tests passed; the legacy SQLite migration preserved existing rows; and a live browser workflow completed customer registration, cart checkout, admin order confirmation, stock reservation, and customer order tracking. Linux identity/network/systemd checks and earlier inventory-release deployment evidence are recorded, but the updated commerce release has not been run on Kubernetes.
 
-The updated Kubernetes manifests parse, but cluster runtime verification remains pending because no `kubectl` context is configured. The report includes the student details, repository URL, and current-release screenshots. Historical screenshots for every setup and command activity were not available, so this report does not claim complete screenshot coverage of those earlier steps. Publishing the local commits still requires GitHub authentication.
+The updated Kubernetes manifests parse, but cluster runtime verification remains pending because no `kubectl` context is configured. The report includes the student details, repository URL, browser evidence, a user-provided GitHub page, and current Ubuntu terminal captures for the work represented here. Historical screenshots of the earlier installation steps remain unavailable. Publishing the local commits still requires GitHub authentication.

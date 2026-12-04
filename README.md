@@ -95,11 +95,11 @@ Genuine application screenshots are organized under
 - `git/` — the user-provided GitHub repository page, showing its state before
   the local project changes were pushed.
 - `legacy/` — the earlier inventory-only dashboard, retained and labeled as legacy.
-- `ubuntu/` — capture limitation and a place for an authentic Ubuntu terminal
-  screenshot when desktop capture is available.
+- `ubuntu/` — genuine Ubuntu xterm screenshots showing system, network, test,
+  Docker, Git, Kubernetes-manifest, and report checks.
 
-The current shared X11 display rejects screen-image capture. No Ubuntu terminal
-screenshot has been fabricated; see `ubuntu/CAPTURE-LIMITATION.txt`.
+The shared desktop does not permit full-screen capture; the PNGs are real
+terminal-window captures. See `ubuntu/CAPTURE-LIMITATION.txt` for details.
 
 ## Docker Compose
 
