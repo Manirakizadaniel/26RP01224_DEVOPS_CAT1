@@ -10,7 +10,7 @@
 | Submission date | 4 December 2026 |
 | Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven browser screenshots, one user-provided GitHub screenshot, and eight genuine Ubuntu xterm screenshots are included. Historical installation/setup screenshots were not retained.
+> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. Two local Git merges are recorded; the latest push attempt failed because GitHub credentials were unavailable. Seven browser screenshots, one user-provided GitHub screenshot, and 11 genuine Ubuntu xterm screenshots are included. Historical installation/setup screenshots were not retained.
 
 ## Executive summary
 
@@ -386,7 +386,7 @@ Ran 27 tests
 OK
 ```
 
-The genuine browser captures are organized under `documentation/screenshots/application/`; the GitHub page supplied by the user is in `documentation/screenshots/git/`. Eight terminal-window screenshots in `documentation/screenshots/ubuntu/` show actual Ubuntu shell commands and output. The shared WSLg compositor rejected full-screen desktop capture, so these images are captures of real xterm windows without the rest of the desktop. `documentation/screenshots/ubuntu/CAPTURE-LIMITATION.txt` explains the capture method and boundary.
+The genuine browser captures are organized under `documentation/screenshots/application/`; the GitHub page supplied by the user is in `documentation/screenshots/git/`. Eleven terminal-window screenshots in `documentation/screenshots/ubuntu/` show actual Ubuntu shell commands and output, including the current tool/package inventory, a fresh full test run, Compose health, and Git merge/push results. The shared WSLg compositor rejected full-screen desktop capture, so these images are captures of real xterm windows without the rest of the desktop. `documentation/screenshots/ubuntu/CAPTURE-LIMITATION.txt` explains the capture method and boundary.
 
 The browser workflow used two Organic Tea units at `$4.25` each. Its captured order evidence shows the submitted order awaiting review, then the administrator confirming it and stock decreasing from eight to six; the customer dashboard subsequently displayed the confirmed status.
 
@@ -406,7 +406,7 @@ The browser workflow used two Organic Tea units at `$4.25` each. Its captured or
 
 ![Figure 8. User-provided screenshot of the GitHub repository at its README-only initial commit before the local project push.](../documentation/screenshots/git/01-github-remote-before-push.png)
 
-Ubuntu terminal evidence (figures 9–16; real shell commands and output captured from xterm):
+Ubuntu terminal evidence (figures 9–19; real shell commands and output captured from xterm):
 
 ![Figure 9. Ubuntu identity, hostname, distribution, and CLI versions.](../documentation/screenshots/ubuntu/01-ubuntu-identity-and-tools.png)
 
@@ -423,6 +423,12 @@ Ubuntu terminal evidence (figures 9–16; real shell commands and output capture
 ![Figure 15. Kubernetes manifest syntax validation and missing cluster context.](../documentation/screenshots/ubuntu/07-kubernetes-manifest-validation.png)
 
 ![Figure 16. Report PDF and captured screenshot evidence inventory.](../documentation/screenshots/ubuntu/08-report-and-evidence-check.png)
+
+![Figure 17. Ubuntu CLI versions, current virtual-environment packages, and note that screenshot utilities were extracted temporarily rather than installed system-wide.](../documentation/screenshots/ubuntu/09-toolchain-and-python-packages.png)
+
+![Figure 18. Fresh 27-test run, dependency and shell checks, healthy Compose services, and HTTP health response.](../documentation/screenshots/ubuntu/10-tests-and-live-deployment.png)
+
+![Figure 19. Local Git merge history and merged feature branch, commits ahead of origin, and the push authentication failure.](../documentation/screenshots/ubuntu/11-git-merges-and-push-status.png)
 
 ### Results obtained
 
@@ -464,7 +470,8 @@ The dependency check reported `No broken requirements found.` Python compilation
 |---|---|---|
 | An unexpected inventory entry appeared in the default workspace database during earlier work. | I stopped that local app, left the unrelated entry untouched, and isolated later testing in in-memory SQLite, a temporary legacy SQLite database, and a new Compose project/volume. | The legacy migration retained its original test rows; the updated Compose stack uses its own database and port `18083`. The default database was not added to Git. |
 | Concurrent Gunicorn workers previously raced while creating the PostgreSQL schema during application import. | I moved initialization to the explicit Flask `init-db` command and wired it into Compose startup and a Kubernetes Job. | The new Compose deployment initialized PostgreSQL and both containers became healthy. |
-| The shared desktop compositor did not permit full-screen screenshot capture. | I opened the genuine Ubuntu xterm windows on the existing X11 display and captured their window pixels, without fabricating terminal content. | Eight genuine terminal-window screenshots show actual shell output; full desktop chrome is not included. |
+| The shared desktop compositor did not permit full-screen screenshot capture. | I opened the genuine Ubuntu xterm windows on the existing X11 display and captured their window pixels, without fabricating terminal content. | Eleven genuine terminal-window screenshots show actual shell output; full desktop chrome is not included. |
+| The screenshot utilities were not installed in the Ubuntu image. | I downloaded and extracted `xterm`, `xwd`, `xwininfo`, and their required libraries under a temporary `/tmp` directory solely to capture the real terminal windows. | They were not installed system-wide or added to the project; the temporary files were removed after capture. |
 | Browser automation could not launch Chromium until its cached shared libraries were added to the process library path. | I used the existing local browser runtime libraries without installing packages or changing system libraries. | The browser completed the registration, cart, checkout, admin confirmation, and customer tracking flow; seven genuine screenshots were captured. |
 | The current Kubernetes client had no configured context. | I validated the current manifests and checked `kubectl` context/node status without applying resources to an unknown cluster. | Kubernetes runtime deployment of the updated application remains explicitly unverified. |
 | The WSL host address is environment-managed and may change. | I recorded the observed address instead of forcing a static IP. | `ip -brief address`, loopback ping, `ss`, and local health requests succeeded. |

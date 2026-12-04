@@ -9,3 +9,16 @@ opened on the Ubuntu X11 display. Each listed command ran in a local Ubuntu
 shell and the screenshot captures that terminal window's rendered command and
 output. Only the terminal windows (not the whole desktop or browser chrome)
 are shown. No terminal output was drawn or composited into the screenshots.
+
+The tool inventory screenshot lists the current CLI versions and packages in
+the project's `.venv`. For capture only, xterm, xwd, xwininfo, and required
+libraries were downloaded and extracted under `/tmp`; they were not installed
+system-wide and were removed after capture. The test and Git screenshots show
+a fresh 27-test run and the local merge/push state. Historical setup output
+that was not captured during the earlier work is not recreated or presented as
+historical evidence.
+
+The local history contains two merge commits and the deployment feature branch
+is merged into `main`. The latest push attempt could not obtain GitHub
+credentials, so the local commits remain unpublished until authentication is
+available.

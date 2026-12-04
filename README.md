@@ -95,11 +95,14 @@ Genuine application screenshots are organized under
 - `git/` — the user-provided GitHub repository page, showing its state before
   the local project changes were pushed.
 - `legacy/` — the earlier inventory-only dashboard, retained and labeled as legacy.
-- `ubuntu/` — genuine Ubuntu xterm screenshots showing system, network, test,
-  Docker, Git, Kubernetes-manifest, and report checks.
+- `ubuntu/` — 11 genuine Ubuntu xterm screenshots showing system and package
+  inventories, network and test checks, Compose health, Kubernetes-manifest
+  validation, report evidence, and Git merge/push status.
 
 The shared desktop does not permit full-screen capture; the PNGs are real
-terminal-window captures. See `ubuntu/CAPTURE-LIMITATION.txt` for details.
+terminal-window captures. The project dependencies are in `.venv`; the
+additional xterm capture utilities were extracted temporarily and not installed
+system-wide. See `ubuntu/CAPTURE-LIMITATION.txt` for details and the push status.
 
 ## Docker Compose
 
