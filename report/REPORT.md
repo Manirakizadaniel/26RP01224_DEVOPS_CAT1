@@ -10,7 +10,7 @@
 | Submission date | 4 December 2026 |
 | Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. The supplied GitHub repository URL is included, and its original README commit has been merged with the local project history while preserving both README contents.
+> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. The supplied GitHub repository URL is included, and its original README commit has been merged locally while preserving both README contents. Publishing the project is still pending because GitHub authentication is unavailable in this WSL session; the remote remains at its README-only initial commit.
 
 ## Executive summary
 
@@ -18,7 +18,7 @@ I designed and implemented a demonstration sales and inventory service for a sma
 
 I verified seven automated functional tests and exercised the live HTTP API against a private SQLite database, a PostgreSQL-backed Compose stack, and the Kubernetes deployment. The live checks confirmed a healthy service, successful product creation and sale, stock reduction, sales reporting, and rejection of an overselling request. I built a 242 MB image, verified its non-root account, and observed healthy app/database containers with no restart after fixing a schema-initialization race. In Kubernetes, all three web replicas became Ready, and sales and stock data remained available after the PostgreSQL pod was recreated with its persistent volume. I also verified the Linux hostname/account, interface addressing, loopback connectivity, listening port, executable verification script, and a systemd-managed Gunicorn service lifecycle. I created a local Git repository with a feature branch and a non-fast-forward merge.
 
-Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. The GitHub repository's existing initial commit was retained and merged with the local application history.
+Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. The GitHub repository's existing initial commit was retained and merged with the local application history. A push was attempted but could not authenticate: this WSL session has no configured Git credential helper or available SSH authentication agent.
 
 ## Scenario description
 
@@ -257,11 +257,11 @@ The local repository is at `/home/daniel/26RP01224`, and its `origin` points to 
 
 ### Results obtained
 
-The project history and the GitHub repository's original initial commit are both reachable from `main`. The merge preserved the remote README title and description as well as the complete application documentation; the working tree is clean after validation.
+The project history and the GitHub repository's original initial commit are both reachable from local `main`. The merge preserved the remote README title and description as well as the complete application documentation. The push remains pending authentication, so remote `main` still contains only its initial README commit; the local working tree is clean.
 
 ### Verification performed
 
-I checked the remote branches with `git ls-remote`, fetched `origin/main`, merged it using `--allow-unrelated-histories`, and verified the merged graph and clean working tree. I did not force-push or discard the remote initial commit.
+I checked the remote branches with `git ls-remote`, fetched `origin/main`, merged it using `--allow-unrelated-histories`, and verified the merged graph and clean working tree. I attempted `git push -u origin main` twice without force; both attempts failed because no GitHub credentials were available to the WSL Git process. A final `git ls-remote` confirmed that the remote main ref was unchanged.
 
 ## Containerization implementation
 
@@ -479,4 +479,4 @@ I completed the Kubernetes rollout and verified Pod readiness, service access, t
 
 I implemented and locally verified the core sales and inventory application, created a Git history with a branch and merge, built and tested the Docker image, and verified PostgreSQL-backed Compose and Kubernetes deployments. Seven automated tests and live SQLite/PostgreSQL API checks passed. Linux identity, networking, port, systemd lifecycle, non-root container identity, and response availability were verified. Kubernetes API behavior, three Ready web replicas, and data persistence across a PostgreSQL Pod restart were also verified.
 
-The Kubernetes runtime work and GitHub history integration are complete. The report includes the confirmed student details and repository URL.
+The Kubernetes runtime work and local GitHub history integration are complete. The report includes the confirmed student details and repository URL. Publishing the local project to GitHub still requires Git authentication in this WSL environment.
