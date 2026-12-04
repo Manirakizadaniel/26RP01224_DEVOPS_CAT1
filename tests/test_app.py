@@ -135,7 +135,15 @@ class CommerceWorkflowTests(unittest.TestCase):
     def test_public_store_health_search_and_product_details(self):
         self.add_product()
         self.assertEqual(self.client.get("/healthz").get_json(), {"status": "ok"})
-        self.assertEqual(self.client.get("/").status_code, 200)
+        store = self.client.get("/")
+        self.assertEqual(store.status_code, 200)
+        self.assertIn(b"Fresh Choices. Smart Shopping.", store.data)
+        self.assertIn(b"SmartGrocery", store.data)
+        self.assertIn(b"illustrative examples", store.data)
+        self.assertIn(b"Explore categories", store.data)
+        self.assertIn(b"RWF 4.50", store.data)
+        self.assertIn(b"class=\"site-footer\"", store.data)
+        self.assertIn(b"No payments are collected", store.data)
         self.assertIn(b"Coffee", self.client.get("/?q=off").data)
         self.assertNotIn(b"Coffee", self.client.get("/?q=tea").data)
         self.assertEqual(self.client.get("/products/1").status_code, 200)
@@ -238,7 +246,10 @@ class CommerceWorkflowTests(unittest.TestCase):
             "/login", {"email": self.ADMIN_EMAIL, "password": self.PASSWORD}
         )
         self.assertEqual(valid.status_code, 302)
-        self.assertEqual(self.client.get("/admin").status_code, 200)
+        dashboard = self.client.get("/admin")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b"admin-sidebar", dashboard.data)
+        self.assertIn(b"Sales &amp; reports", dashboard.data)
 
     def test_registration_rejects_short_password_and_duplicate_email(self):
         self.post_form("/logout")
@@ -298,14 +309,14 @@ class CommerceWorkflowTests(unittest.TestCase):
         self.post_form(f"/cart/add/{first['id']}", {"quantity": "2"})
         self.post_form(f"/cart/add/{second['id']}", {"quantity": "2"})
         cart_page = self.client.get("/cart")
-        self.assertIn(b"$13.50", cart_page.data)
+        self.assertIn(b"RWF 13.50", cart_page.data)
         with self.app.app_context():
             item = db.session.scalar(
                 db.select(CartItem).where(CartItem.product_id == first["id"])
             )
             item_id = item.id
         self.post_form(f"/cart/item/{item_id}", {"quantity": "3"})
-        self.assertIn(b"$18.00", self.client.get("/cart").data)
+        self.assertIn(b"RWF 18.00", self.client.get("/cart").data)
         self.post_form(f"/cart/item/{item_id}/remove")
         self.assertNotIn(b"Coffee", self.client.get("/cart").data)
         self.post_form(f"/cart/add/{second['id']}", {"quantity": "99"})
@@ -565,6 +576,82 @@ class CommerceWorkflowTests(unittest.TestCase):
         )
         self.post_form(f"/admin/products/{product['id']}/deactivate")
         self.assertIn(b"Coffee", self.client.get("/").data)
+
+    def test_grocery_demo_seed_is_repeat_safe_and_preserves_existing_products(self):
+        grocery_names = {
+            "Rice 5kg",
+            "Rice 1kg",
+            "Beans 2kg",
+            "Beans 1kg",
+            "Maize flour 2kg",
+            "Wheat flour 2kg",
+            "Sugar 1kg",
+            "Cooking oil 1L",
+            "Salt 1kg",
+            "Milk 1L",
+            "Bottled water",
+            "Orange juice",
+            "Laundry detergent",
+            "Bathing soap",
+            "Toothpaste",
+        }
+        with self.app.app_context():
+            coffee = Product(
+                name="K8s test coffee",
+                price=4.50,
+                quantity=6,
+                min_stock=2,
+            )
+            existing_rice = Product(
+                name="Rice 5kg",
+                price=1234,
+                quantity=7,
+                min_stock=1,
+            )
+            db.session.add_all([coffee, existing_rice])
+            db.session.commit()
+            coffee_id = coffee.id
+            rice_id = existing_rice.id
+
+        runner = self.app.test_cli_runner()
+        first_run = runner.invoke(args=["seed-grocery-demo"])
+        self.assertEqual(first_run.exit_code, 0, first_run.output)
+        self.assertIn("Added 6 categories and 14 products.", first_run.output)
+        self.assertIn("illustrative demo values", first_run.output)
+
+        with self.app.app_context():
+            self.assertEqual(db.session.get(Product, coffee_id).quantity, 6)
+            preserved_rice = db.session.get(Product, rice_id)
+            self.assertEqual(preserved_rice.price, 1234)
+            self.assertEqual(preserved_rice.quantity, 7)
+            self.assertTrue(
+                grocery_names.issubset(
+                    set(
+                        db.session.execute(
+                            db.select(Product.name).where(
+                                Product.name.in_(grocery_names)
+                            )
+                        ).scalars()
+                    )
+                )
+            )
+            self.assertEqual(db.session.scalar(db.select(db.func.count(Category.id))), 6)
+            self.assertEqual(db.session.scalar(db.select(db.func.count(Product.id))), 16)
+            self.assertEqual(
+                db.session.scalar(
+                    db.select(db.func.count(Product.id)).where(
+                        Product.category_id.is_not(None)
+                    )
+                ),
+                14,
+            )
+
+        second_run = runner.invoke(args=["seed-grocery-demo"])
+        self.assertEqual(second_run.exit_code, 0, second_run.output)
+        self.assertIn("Added 0 categories and 0 products.", second_run.output)
+        with self.app.app_context():
+            self.assertEqual(db.session.scalar(db.select(db.func.count(Category.id))), 6)
+            self.assertEqual(db.session.scalar(db.select(db.func.count(Product.id))), 16)
 
     def test_init_db_and_legacy_schema_migration(self):
         result = self.app.test_cli_runner().invoke(args=["init-db"])

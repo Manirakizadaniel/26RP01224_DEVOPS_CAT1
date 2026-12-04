@@ -1,17 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Admin dashboard · Market Stock{% endblock %}
+{% block title %}Admin dashboard · SmartGrocery{% endblock %}
 {% block content %}
-<p class="eyebrow">ADMINISTRATION</p><h1>Market overview</h1>
-<div class="summary">
-  <article><span>Sales recorded</span><strong>{{ report.sale_count }}</strong></article>
-  <article><span>Units sold</span><strong>{{ report.units_sold }}</strong></article>
-  <article><span>Sales revenue</span><strong>{{ report.revenue|currency }}</strong></article>
-</div>
-<div class="admin-nav">
-  <a href="#orders">Orders ({{ orders|length }})</a><a href="#products">Products ({{ products|length }})</a>
-  <a href="#categories">Categories</a><a href="#customers">Customers ({{ customers|length }})</a>
-  <a href="#low-stock">Low stock ({{ low_stock|length }})</a><a href="#notifications">Notifications</a>
-</div>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <p class="sidebar-title">SHOP MANAGEMENT</p>
+    <nav class="admin-sidebar-nav" aria-label="Administrator dashboard">
+      <a class="active" href="#overview"><span class="sidebar-icon">01</span>Dashboard</a>
+      <a href="#orders"><span class="sidebar-icon">02</span>Orders <span class="sidebar-count">{{ orders|length }}</span></a>
+      <a href="#products"><span class="sidebar-icon">03</span>Products <span class="sidebar-count">{{ products|length }}</span></a>
+      <a href="#categories"><span class="sidebar-icon">04</span>Categories</a>
+      <a href="#low-stock"><span class="sidebar-icon">05</span>Inventory</a>
+      <a href="#customers"><span class="sidebar-icon">06</span>Customers <span class="sidebar-count">{{ customers|length }}</span></a>
+      <a href="#point-of-sale"><span class="sidebar-icon">07</span>Sales &amp; reports</a>
+      <a href="#notifications"><span class="sidebar-icon">08</span>Notifications{% if unread_notifications %}<span class="sidebar-count">{{ unread_notifications }}</span>{% endif %}</a>
+    </nav>
+    <p class="sidebar-note">Inventory and orders at a glance.</p>
+  </aside>
+  <div class="admin-content">
+    <header class="dashboard-heading admin-heading" id="overview">
+      <p class="eyebrow">SMARTGROCERY ADMINISTRATION</p>
+      <h1>Market overview</h1>
+      <p>Monitor sales, manage inventory, and keep customer orders moving.</p>
+    </header>
+    <div class="summary admin-summary">
+      <article><span>Products</span><strong>{{ products|length }}</strong></article>
+      <article><span>Categories</span><strong>{{ categories|length }}</strong></article>
+      <article><span>Customers</span><strong>{{ customers|length }}</strong></article>
+      <article><span>Recent orders</span><strong>{{ orders|length }}</strong><small>Latest 50</small></article>
+      <article><span>Sales recorded</span><strong>{{ report.sale_count }}</strong></article>
+      <article><span>Total revenue</span><strong>{{ report.revenue|currency }}</strong></article>
+      <article><span>Low-stock products</span><strong>{{ low_stock|length }}</strong></article>
+      <article><span>Out of stock</span><strong>{{ products|selectattr("active")|selectattr("quantity", "equalto", 0)|list|length }}</strong></article>
+    </div>
 
 <section class="panel" id="orders">
   <div class="section-title"><div><p class="eyebrow">FULFILMENT</p><h2>Recent orders</h2></div><p class="muted">Pending orders do not reserve stock until confirmed.</p></div>
@@ -110,7 +130,7 @@
   {% for notice in notifications %}<p class="{% if not notice.is_read %}notice-unread{% endif %}">{{ notice.message }}</p>{% else %}<p class="muted">No notifications.</p>{% endfor %}
 </section>
 
-<section class="panel">
+<section class="panel" id="point-of-sale">
   <p class="eyebrow">POINT OF SALE</p><h2>Record an in-person sale</h2>
   <form class="inline-form" method="post" action="{{ url_for('admin_direct_sale') }}">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
@@ -118,4 +138,6 @@
     <label>Quantity<input type="number" name="quantity" min="1" value="1" required></label><button type="submit">Record sale</button>
   </form>
 </section>
+  </div>
+</div>
 {% endblock %}

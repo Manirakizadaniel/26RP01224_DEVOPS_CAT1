@@ -2,12 +2,23 @@
 
 DevOps CAT 1 examination project: Design, implementation, containerization, deployment, and testing of a Smart Sales and Inventory Management System.
 
-## Market Stock Desk
+## SmartGrocery
 
-A demo storefront and inventory service for a neighborhood retailer. Customers can
-register, browse/search/filter products, maintain a cart, submit orders without payment,
+A demo grocery storefront and inventory service. Customers can register,
+browse/search/filter products, maintain a cart, submit orders without payment,
 track order status, and receive notifications. Administrators manage products,
-categories, customers, stock, orders, and sales reports.
+categories, customers, stock, orders, and sales reports. The storefront tagline is
+“Fresh Choices. Smart Shopping.”
+
+The optional `seed-grocery-demo` command adds six grocery categories and 15 common
+grocery/household products. It is repeat-safe, skips products or categories that
+already exist, and never overwrites existing records. Its sample RWF prices and
+opening stock are illustrative demo values, not verified or live local prices.
+
+The interface uses the project design guide's navy/blue palette, responsive customer
+navigation, an administrator sidebar, a responsive branded footer, and Rwandan-franc
+price labels. Currency display is presentation-only; it does not convert or alter
+stored product prices.
 
 ## Design
 
@@ -34,6 +45,7 @@ pip install -r requirements.txt
 export DATABASE_URL=sqlite:///market_stock_demo.db
 export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 flask --app app init-db
+flask --app app seed-grocery-demo
 flask --app app create-admin --name "Store Admin" --email admin@example.test
 python app.py
 ```
@@ -75,23 +87,26 @@ reservations, cancellation, notifications, and sales reporting.
 
 After adding the required student information, assessor-accessible repository URL,
 and evidence images to `report/REPORT.md`, install the report-only dependency and
-build the PDF:
+build the PDF and editable Word document:
 
 ```bash
 .venv/bin/python -m pip install -r report/requirements.txt
 REGISTRATION_NUMBER=YOUR_REGISTRATION_NUMBER .venv/bin/python report/build_pdf.py
+.venv/bin/python report/build_docx.py
 ```
 
-The script writes `report/YOUR_REGISTRATION_NUMBER_CAT1.pdf`. It refuses to generate
-the PDF if any screenshot referenced by the report is missing.
+The PDF script writes `report/YOUR_REGISTRATION_NUMBER_CAT1.pdf`; the Word builder
+writes `report/26RP01224_CAT1.docx`. Both read the same Markdown report and preserve
+the in-order screenshots. They stop if a referenced screenshot is missing.
 
 ## Screenshot evidence
 
 Genuine application screenshots are organized under
 [`documentation/screenshots/`](documentation/screenshots/):
 
-- `application/customer/` — storefront, account dashboard, cart, and order tracking.
-- `application/admin/` — administrator dashboard and stock-reservation result.
+- `application/customer/` — updated storefront, product detail, registration, sign-in,
+  account dashboard, cart, and order tracking in user-flow order.
+- `application/admin/` — updated dashboard before and after the demo order is confirmed.
 - `git/` — the user-provided GitHub repository page, showing its state before
   the local project changes were pushed.
 - `legacy/` — the earlier inventory-only dashboard, retained and labeled as legacy.
@@ -134,8 +149,12 @@ a NodePort Service. Before applying the manifests, build the image into the Mini
 image store and create a namespace-scoped Secret containing the database password and
 Flask session signing key:
 
+The current SmartGrocery release (`2.2.3`) has been deployed to the local Minikube
+cluster with both application replicas ready. This project deployment is a local
+verification, not a production or public-hosted service.
+
 ```bash
-minikube image build -t market-stock-cat1-26rp01224:2.0.0 .
+minikube image build -t market-stock-cat1-26rp01224:2.2.3 .
 kubectl apply -f k8s/namespace.yaml
 POSTGRES_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
 SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
@@ -152,6 +171,8 @@ kubectl apply -f k8s/app.yaml
 kubectl -n market-stock get pods,services
 kubectl -n market-stock exec -it deployment/market-stock-app -- \
   flask --app app create-admin --name "Store Admin" --email admin@example.test
+kubectl -n market-stock exec deployment/market-stock-app -- \
+  flask --app app seed-grocery-demo
 kubectl -n market-stock scale deployment/market-stock-app --replicas=3
 kubectl -n market-stock rollout status deployment/market-stock-app
 kubectl -n market-stock port-forward service/market-stock-app 8080:8080

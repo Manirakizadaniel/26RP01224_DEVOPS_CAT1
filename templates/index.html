@@ -1,24 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Shop · Market Stock{% endblock %}
+{% block title %}Shop · SmartGrocery{% endblock %}
 {% block content %}
 <section class="hero">
   <div>
-    <p class="eyebrow">NEIGHBORHOOD MARKET</p>
-    <h1>Everyday essentials,<br>in stock.</h1>
-    <p>Browse the catalogue, add items to your cart, and submit a demo order.</p>
+    <p class="eyebrow">YOUR NEIGHBORHOOD GROCERY SHOP</p>
+    <h1>Fresh Choices. Smart Shopping.</h1>
+    <p>Shop everyday groceries and household essentials, place orders with ease, and keep track of your purchases.</p>
+    <p class="catalog-note">Demo catalogue: prices and opening stock are illustrative examples, not current local price quotes.</p>
   </div>
-  {% if current_user and current_user.role == "admin" %}
-    <a class="button" href="{{ url_for('admin_dashboard') }}">Open admin dashboard</a>
-  {% elif current_user and current_user.role == "customer" %}
-    <a class="button" href="{{ url_for('cart') }}">View cart ({{ cart_count }})</a>
+  <div class="hero-actions">
+    <a class="button" href="#shop">Shop now</a>
+    <a class="button secondary" href="#categories">Explore categories</a>
+  </div>
+</section>
+
+<section class="category-section" id="categories" aria-labelledby="category-heading">
+  <div class="section-title">
+    <div><p class="eyebrow">FIND WHAT YOU NEED</p><h2 id="category-heading">Shop by category</h2></div>
+  </div>
+  {% if categories %}
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card" href="{{ url_for('storefront', category=category.id) }}">
+          <span class="category-mark" aria-hidden="true">{{ category.name[:1]|upper }}</span>
+          <span>{{ category.name }}</span>
+          <span class="category-arrow" aria-hidden="true">→</span>
+        </a>
+      {% endfor %}
+    </div>
   {% else %}
-    <a class="button" href="{{ url_for('register') }}">Create a customer account</a>
+    <p class="muted">Categories will appear here as the catalogue grows.</p>
   {% endif %}
 </section>
 
-<section class="panel">
+<section class="panel" id="shop">
   <div class="section-title">
-    <div><p class="eyebrow">CATALOGUE</p><h2>Shop products</h2></div>
+    <div><p class="eyebrow">SMARTGROCERY</p><h2>Browse products</h2></div>
     <form class="filter-form" method="get" action="{{ url_for('storefront') }}">
       <label class="sr-only" for="search">Search products</label>
       <input id="search" name="q" value="{{ search }}" placeholder="Search products">
@@ -42,7 +59,7 @@
           </div>
           <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
           <p class="price">{{ product.price|currency }}</p>
-          <p class="muted">{{ product.quantity }} available</p>
+          <p class="muted">{% if product.quantity > 0 %}{{ product.quantity }} available{% else %}Out of stock{% endif %}</p>
           {% if current_user and current_user.role == "customer" %}
             <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-form">
               <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
@@ -55,6 +72,7 @@
           {% else %}
             <p class="muted">Admin view</p>
           {% endif %}
+          <a class="product-details-link" href="{{ url_for('product_detail', product_id=product.id) }}">View details <span aria-hidden="true">→</span></a>
         </article>
       {% endfor %}
     </div>

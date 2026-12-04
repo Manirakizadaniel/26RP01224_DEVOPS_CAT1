@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}Market Stock{% endblock %}</title>
+  <title>{% block title %}SmartGrocery{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('storefront') }}">Market Stock</a>
+    <a class="brand" href="{{ url_for('storefront') }}">SmartGrocery</a>
     <nav aria-label="Main navigation">
       <a href="{{ url_for('storefront') }}">Store</a>
       {% if current_user %}
@@ -44,6 +44,39 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Demo storefront · No payments are collected</footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="footer-brand" href="{{ url_for('storefront') }}">
+          <span class="footer-mark" aria-hidden="true">S</span>
+          <span>SmartGrocery</span>
+        </a>
+        <p>Fresh Choices. Smart Shopping.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="{{ url_for('storefront') }}">Shop</a>
+        {% if current_user %}
+          {% if current_user.role == "admin" %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('dashboard') }}">My account</a>
+            <a href="{{ url_for('customer_orders') }}">My orders</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign in</a>
+          <a href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+      </nav>
+      <div class="footer-notice">
+        <span class="footer-badge"><span aria-hidden="true"></span>Demo storefront</span>
+        <p>Prices are shown in Rwandan francs (RWF).</p>
+        <p>No payments are collected on this site.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>SmartGrocery</span>
+      <span>For demonstration purposes</span>
+    </div>
+  </footer>
 </body>
 </html>

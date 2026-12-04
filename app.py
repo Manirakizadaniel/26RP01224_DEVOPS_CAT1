@@ -351,7 +351,7 @@ def _visible_order(order_id):
 
 
 def _money(value):
-    return f"${Decimal(value):,.2f}"
+    return f"RWF {Decimal(value):,.2f}"
 
 
 def _json_object():
@@ -433,6 +433,77 @@ def create_app(test_config=None):
     def initialize_database():
         _ensure_schema()
         app.logger.info("Database schema is ready")
+
+    @app.cli.command("seed-grocery-demo")
+    def seed_grocery_demo():
+        """Add the illustrative SmartGrocery catalogue without changing existing data."""
+        _ensure_schema()
+        category_names = (
+            "Grains",
+            "Legumes",
+            "Cooking essentials",
+            "Beverages",
+            "Household essentials",
+            "Personal care",
+        )
+        categories = {
+            category.name: category
+            for category in db.session.execute(
+                select(Category).where(Category.name.in_(category_names))
+            ).scalars()
+        }
+        added_categories = 0
+        for name in category_names:
+            if name not in categories:
+                category = Category(name=name)
+                db.session.add(category)
+                categories[name] = category
+                added_categories += 1
+        db.session.flush()
+
+        products = (
+            ("Rice 5kg", "7500.00", 25, "Grains"),
+            ("Rice 1kg", "1600.00", 40, "Grains"),
+            ("Beans 2kg", "3000.00", 30, "Legumes"),
+            ("Beans 1kg", "1600.00", 40, "Legumes"),
+            ("Maize flour 2kg", "1800.00", 35, "Grains"),
+            ("Wheat flour 2kg", "2500.00", 30, "Grains"),
+            ("Sugar 1kg", "1500.00", 35, "Cooking essentials"),
+            ("Cooking oil 1L", "2500.00", 25, "Cooking essentials"),
+            ("Salt 1kg", "700.00", 40, "Cooking essentials"),
+            ("Milk 1L", "1200.00", 30, "Beverages"),
+            ("Bottled water", "500.00", 50, "Beverages"),
+            ("Orange juice", "1500.00", 25, "Beverages"),
+            ("Laundry detergent", "2500.00", 20, "Household essentials"),
+            ("Bathing soap", "800.00", 40, "Household essentials"),
+            ("Toothpaste", "1800.00", 25, "Personal care"),
+        )
+        existing_names = set(
+            db.session.execute(
+                select(Product.name).where(
+                    Product.name.in_([product[0] for product in products])
+                )
+            ).scalars()
+        )
+        added_products = 0
+        for name, price, quantity, category_name in products:
+            if name in existing_names:
+                continue
+            db.session.add(
+                Product(
+                    name=name,
+                    price=Decimal(price),
+                    quantity=quantity,
+                    min_stock=5,
+                    category_id=categories[category_name].id,
+                )
+            )
+            added_products += 1
+        db.session.commit()
+        click.echo(
+            f"Added {added_categories} categories and {added_products} products."
+        )
+        click.echo("Prices and opening stock are illustrative demo values.")
 
     @app.cli.command("create-admin")
     @click.option("--name", prompt=True, help="Administrator display name.")
