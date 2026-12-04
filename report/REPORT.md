@@ -10,7 +10,7 @@
 | Submission date | 4 December 2026 |
 | Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven genuine screenshots document the latest browser workflow; screenshots of historical setup activities were not retained and have not been fabricated.
+> **Implementation status:** The expanded Flask application and 27 automated tests pass. The legacy SQLite migration preserved existing product and sale rows. Image `market-stock-cat1-26rp01224:2.0.0` and a fresh PostgreSQL-backed Compose stack were verified at `http://localhost:18083`; the earlier service on port `18082` was left untouched. Kubernetes YAML parses, but the updated release has not been deployed: `kubectl` has no current context in this session. The GitHub remote is configured, but pushing still requires working GitHub authentication. Seven genuine screenshots document the latest browser workflow, and the previous dashboard image is kept separately as legacy evidence. Historical Ubuntu/setup screenshots were not retained. The shared X11 display refused desktop capture, so no Ubuntu screenshot has been fabricated.
 
 ## Executive summary
 
@@ -383,6 +383,10 @@ Automated test output:
 Ran 27 tests
 OK
 ```
+
+The genuine browser captures are also organized in `documentation/screenshots/`, grouped into customer, admin, and legacy evidence folders. They show the live app, not the Ubuntu desktop or historical command sessions.
+
+Ubuntu desktop capture was attempted directly. The shared X11 display rejected pixel access (`X get_image failed: error 8`); there is no desktop-capture utility available in this session. `documentation/screenshots/ubuntu/CAPTURE-LIMITATION.txt` records the limitation and leaves the Ubuntu screenshot outstanding for capture on a desktop that permits it. The transcripts in this report are not presented as screenshots.
 
 The browser workflow used two Organic Tea units at `$4.25` each. Its captured order evidence shows the submitted order awaiting review, then the administrator confirming it and stock decreasing from eight to six; the customer dashboard subsequently displayed the confirmed status.
 

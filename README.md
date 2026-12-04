@@ -83,7 +83,21 @@ REGISTRATION_NUMBER=YOUR_REGISTRATION_NUMBER .venv/bin/python report/build_pdf.p
 ```
 
 The script writes `report/YOUR_REGISTRATION_NUMBER_CAT1.pdf`. It refuses to generate
-the PDF if the dashboard evidence image is missing.
+the PDF if any screenshot referenced by the report is missing.
+
+## Screenshot evidence
+
+Genuine application screenshots are organized under
+[`documentation/screenshots/`](documentation/screenshots/):
+
+- `application/customer/` — storefront, account dashboard, cart, and order tracking.
+- `application/admin/` — administrator dashboard and stock-reservation result.
+- `legacy/` — the earlier inventory-only dashboard, retained and labeled as legacy.
+- `ubuntu/` — capture limitation and a place for an authentic Ubuntu terminal
+  screenshot when desktop capture is available.
+
+The current shared X11 display rejects screen-image capture. No Ubuntu terminal
+screenshot has been fabricated; see `ubuntu/CAPTURE-LIMITATION.txt`.
 
 ## Docker Compose
 
