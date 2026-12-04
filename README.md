@@ -1,4 +1,8 @@
-# Market Stock Desk
+# 26RP01224_DEVOPS_CAT1
+
+DevOps CAT 1 examination project: Design, implementation, containerization, deployment, and testing of a Smart Sales and Inventory Management System.
+
+## Market Stock Desk
 
 A practical sales and inventory service for a small neighborhood retailer. Staff can
 maintain a product catalogue, record sales, review stock warnings, and see sales totals.
