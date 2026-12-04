@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: market-stock-app
+  namespace: market-stock
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: market-stock-app
+  template:
+    metadata:
+      labels:
+        app: market-stock-app
+    spec:
+      initContainers:
+        - name: wait-for-database
+          image: postgres:17-alpine
+          command:
+            - sh
+            - -c
+            - until pg_isready -h market-stock-db -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do sleep 2; done
+          envFrom:
+            - configMapRef:
+                name: market-stock-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: market-stock-db
+                  key: POSTGRES_PASSWORD
+      containers:
+        - name: app
+          image: market-stock:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: market-stock-config
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: market-stock-db
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql+psycopg://market_user:$(POSTGRES_PASSWORD)@market-stock-db:5432/market_stock
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: market-stock-app
+  namespace: market-stock
+spec:
+  type: NodePort
+  selector:
+    app: market-stock-app
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30080

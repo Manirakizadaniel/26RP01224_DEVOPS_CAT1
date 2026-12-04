@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: market-stock-config
+  namespace: market-stock
+data:
+  POSTGRES_DB: market_stock
+  POSTGRES_USER: market_user
+  DB_HOST: market-stock-db
+  DB_PORT: "5432"
+  PORT: "8080"

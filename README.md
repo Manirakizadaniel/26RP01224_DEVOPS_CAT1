@@ -1,0 +1,119 @@
+# Market Stock Desk
+
+A practical sales and inventory service for a small neighborhood retailer. Staff can
+maintain a product catalogue, record sales, review stock warnings, and see sales totals.
+
+## Design
+
+The local development default is SQLite. The container deployment uses PostgreSQL so
+multiple application replicas can share one database safely.
+
+```mermaid
+flowchart LR
+    Staff[Shop operator browser] -->|HTTP :8080 / Service :30080| Web[Flask application]
+    Web -->|SQL| DB[(PostgreSQL)]
+    Web -. local tests .-> Local[(SQLite)]
+```
+
+In Kubernetes, the application Service exposes the web tier while PostgreSQL remains
+cluster-internal. The database uses a persistent volume claim. Credentials are supplied
+through a Kubernetes Secret created at deployment time, not committed to this repository.
+
+## Run locally
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open `http://127.0.0.1:8080`. The default SQLite database is stored under the Flask
+instance directory. Set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL to use PostgreSQL:
+
+```text
+postgresql+psycopg://market_user:password@localhost:5432/market_stock
+```
+
+The Flask development server is for a local demonstration only. Use a production WSGI
+server, authentication, TLS, backups, and managed secrets before real business use.
+
+## Test
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+## Docker Compose
+
+The Compose stack runs the web app and PostgreSQL on a private bridge network. Only
+the app's HTTP port is published. Provide a locally generated password without adding
+it to source control:
+
+```bash
+export POSTGRES_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+docker compose up --build -d
+curl --fail http://127.0.0.1:8080/healthz
+docker compose ps
+docker compose down
+```
+
+The named database volume is retained by `docker compose down`; remove it only when
+you intentionally want to delete the local demonstration data.
+
+## Kubernetes
+
+The manifests in `k8s/` create an isolated namespace, a PostgreSQL StatefulSet with
+persistent storage, an internal database Service, a two-replica web Deployment, and
+a NodePort Service. Before applying the manifests, build the image into the Minikube
+image store and create the namespace-scoped password Secret:
+
+```bash
+minikube image build -t market-stock:1.0.0 .
+kubectl apply -f k8s/namespace.yaml
+POSTGRES_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+kubectl -n market-stock create secret generic market-stock-db \
+  --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD"
+unset POSTGRES_PASSWORD
+kubectl apply -f k8s/configmap.yaml -f k8s/database.yaml -f k8s/app.yaml
+kubectl -n market-stock get pods,services
+kubectl -n market-stock scale deployment/market-stock-app --replicas=3
+kubectl -n market-stock rollout status deployment/market-stock-app
+kubectl -n market-stock port-forward service/market-stock-app 8080:8080
+```
+
+Use a unique demonstration password. Kubernetes Secrets are base64-encoded by
+default, not encrypted by that encoding; enable cluster encryption-at-rest and use a
+managed secret store before production. Scaling the web tier is safe because it uses
+PostgreSQL; the single PostgreSQL StatefulSet is not itself horizontally scaled.
+
+## HTTP interface
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Browser-based stock desk |
+| `GET` | `/healthz` | Application and database readiness check |
+| `GET` | `/api/products` | List products and low-stock status |
+| `POST` | `/api/products` | Add a product (`name`, `price`, optional `quantity`, `min_stock`) |
+| `PUT` | `/api/products/<id>` | Update supplied product fields |
+| `POST` | `/api/sales` | Record sale (`product_id`, `quantity`) and decrement stock atomically |
+| `GET` | `/api/reports/sales` | Return sale count, units sold, and revenue |
+
+Product prices are non-negative with up to two decimal places. Quantities cannot be
+negative, sales must be positive, duplicate product names are rejected, and an
+overselling request is rejected without changing stock.
+
+## Repository layout
+
+```text
+.
+├── app.py
+├── Dockerfile
+├── docker-compose.yml
+├── k8s/
+├── requirements.txt
+├── scripts/
+├── static/
+├── templates/
+└── tests/
+```
