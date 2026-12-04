@@ -5,12 +5,12 @@
 | Item | Information |
 |---|---|
 | Student name | **MANIRAKIZA Daniel** |
-| Registration number | **26RP01225** |
+| Registration number | **26RP01224** |
 | Examination title | DevOps Practical Project – CAT 1 |
 | Submission date | 4 December 2026 |
-| Git repository URL | **[Add a direct repository URL; the supplied link is a GitHub profile]** |
+| Git repository URL | **https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1** |
 
-> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. A direct, assessor-accessible repository URL is still needed before submission.
+> **Implementation status:** The application, local functional tests, Linux/network checks, Git branch/merge workflow, Docker image, PostgreSQL-backed Compose deployment, and Kubernetes deployment are verified. I used Docker Desktop's Windows CLI because the Linux Docker wrapper reports that WSL integration is disabled. The supplied GitHub repository URL is included, and its original README commit has been merged with the local project history while preserving both README contents.
 
 ## Executive summary
 
@@ -18,7 +18,7 @@ I designed and implemented a demonstration sales and inventory service for a sma
 
 I verified seven automated functional tests and exercised the live HTTP API against a private SQLite database, a PostgreSQL-backed Compose stack, and the Kubernetes deployment. The live checks confirmed a healthy service, successful product creation and sale, stock reduction, sales reporting, and rejection of an overselling request. I built a 242 MB image, verified its non-root account, and observed healthy app/database containers with no restart after fixing a schema-initialization race. In Kubernetes, all three web replicas became Ready, and sales and stock data remained available after the PostgreSQL pod was recreated with its persistent volume. I also verified the Linux hostname/account, interface addressing, loopback connectivity, listening port, executable verification script, and a systemd-managed Gunicorn service lifecycle. I created a local Git repository with a feature branch and a non-fast-forward merge.
 
-Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. Student identity details are included; the Git repository still has no remote, and its direct URL is pending.
+Docker Desktop's Windows CLI can access the engine even though the Linux Docker wrapper reports disabled WSL integration. I used the Windows Kubernetes client and Minikube to deploy and validate the cluster resources. The GitHub repository's existing initial commit was retained and merged with the local application history.
 
 ## Scenario description
 
@@ -226,12 +226,18 @@ I created a local Git repository and demonstrated a main branch, a feature branc
 - Configured the repository to use the Git identity already set for this user environment.
 - Committed the application and tests.
 - Created `feature/deployment-platform`, committed the Docker/Kubernetes deployment configuration, and merged it into `main` using a no-fast-forward merge.
+- Added the supplied GitHub repository as `origin`, fetched its README-only initial commit, and merged the unrelated histories without force-pushing.
+- Resolved the README add/add conflict by retaining the repository title and description alongside the full application documentation.
 - Ignored local virtual environment, secrets, and database state.
 
 ### Evidence
 
 ```text
 $ git --no-pager log --oneline --graph --all
+*   1a01a6a Merge GitHub repository initial commit
+|\
+| * 0144cf6 Initial commit
+* e15d945 Add student-specific report draft
 * 52065e1 Complete Kubernetes validation and report evidence
 *   3b92d75 Merge deployment platform configuration
 |\
@@ -239,19 +245,23 @@ $ git --no-pager log --oneline --graph --all
 |/
 * 7c393ab Build inventory service and functional tests
 
+$ git remote -v
+origin  https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1.git (fetch)
+origin  https://github.com/Manirakizadaniel/26RP01224_DEVOPS_CAT1.git (push)
+
 $ git status --short --branch
 ## main
 ```
 
-The local repository is at `/home/daniel/26RP01224`. It currently has no remote, so it is not yet accessible to an assessor. The supplied GitHub link is an account profile, not a direct repository URL.
+The local repository is at `/home/daniel/26RP01224`, and its `origin` points to the assessor-accessible GitHub repository listed above.
 
 ### Results obtained
 
-The repository contains four commits on `main` and demonstrates feature-branch development and merge history. The worktree is clean after the final validation commit; no remote is configured.
+The project history and the GitHub repository's original initial commit are both reachable from `main`. The merge preserved the remote README title and description as well as the complete application documentation; the working tree is clean after validation.
 
 ### Verification performed
 
-I checked `git log --oneline --graph --all`, `git status --short --branch`, and the tracked file list. I did not configure a remote or push because the supplied GitHub profile URL does not identify a repository.
+I checked the remote branches with `git ls-remote`, fetched `origin/main`, merged it using `--allow-unrelated-histories`, and verified the merged graph and clean working tree. I did not force-push or discard the remote initial commit.
 
 ## Containerization implementation
 
@@ -469,4 +479,4 @@ I completed the Kubernetes rollout and verified Pod readiness, service access, t
 
 I implemented and locally verified the core sales and inventory application, created a Git history with a branch and merge, built and tested the Docker image, and verified PostgreSQL-backed Compose and Kubernetes deployments. Seven automated tests and live SQLite/PostgreSQL API checks passed. Linux identity, networking, port, systemd lifecycle, non-root container identity, and response availability were verified. Kubernetes API behavior, three Ready web replicas, and data persistence across a PostgreSQL Pod restart were also verified.
 
-The Kubernetes runtime work is complete. A direct, assessor-accessible GitHub repository URL is still required to replace the remaining report placeholder before submission.
+The Kubernetes runtime work and GitHub history integration are complete. The report includes the confirmed student details and repository URL.
